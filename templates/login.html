@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block title %}Login - Rabat Walking Tours{% endblock %}
+
+{% block content %}
+<section class="row justify-content-center">
+    <div class="col-md-6 col-lg-5">
+        <div class="card shadow-sm border-0 mt-5">
+            <div class="card-header bg-dark text-white text-center py-3">
+                <h4 class="mb-0">Welcome Back!</h4>
+            </div>
+            <div class="card-body p-4">
+                <form method="POST" action="{{ url_for('login') }}">
+                    
+                    <div class="mb-3">
+                        <label for="email" class="form-label">Email</label>
+                        <input type="email" class="form-control" id="email" name="email" required placeholder="Enter your email">
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="password" class="form-label">Password</label>
+                        <input type="password" class="form-control" id="password" name="password" required placeholder="Enter your password">
+                    </div>
+
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-dark btn-lg">Log In</button>
+                    </div>
+                </form>
+            </div>
+            <div class="card-footer text-center bg-white border-0 py-3">
+                Don't have an account yet? <a href="{{ url_for('register') }}">Register now</a>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

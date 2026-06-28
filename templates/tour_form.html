@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+
+{% block title %}{{ 'Edit' if tour else 'Create New' }} Tour - Rabat Walking Tours{% endblock %}
+
+{% block content %}
+<section class="row justify-content-center">
+    <div class="col-lg-10">
+        <div class="card shadow border-0 mt-3 mb-5">
+            <div class="card-header bg-success text-white py-3">
+                <h4 class="mb-0">{% if tour %}✏️ Edit Tour{% else %}➕ Create a New Tour{% endif %}</h4>
+            </div>
+            
+            <div class="card-body p-4">
+                {% if has_reservations %}
+                <div class="alert alert-warning">
+                    <strong>Warning!</strong> There are already active reservations for this tour. You can no longer edit essential information (Schedule, Meeting Point, Duration, Language, and Max Participants).
+                </div>
+                {% endif %}
+
+                <form method="POST" enctype="multipart/form-data" onsubmit="return checkStopsCount()">
+                    
+                    <h5 class="text-primary border-bottom pb-2 mb-3">1. General Information</h5>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Tour Title</label>
+                        <input type="text" class="form-control" name="title" value="{{ tour.title if tour else '' }}" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Description</label>
+                        <textarea class="form-control" name="description" rows="4" required>{{ tour.description if tour else '' }}</textarea>
+                    </div>
+
+                    <div class="row mb-4">
+                        <div class="col-md-12">
+                            <label class="form-label fw-bold">Itinerary Stops</label>
+                            <input type="text" class="form-control" id="stops_input" name="stops" value="{{ tour.stops if tour else '' }}" placeholder="e.g. Square A, Street B, Monument C, Park D" required>
+                            <div class="form-text">Enter the names of the locations separated by a comma. <strong>At least 4 are required.</strong></div>
+                            <small id="stops_error" class="text-danger" style="display:none;">You must enter at least 4 stops!</small>
+                        </div>
+                    </div>
+
+                    <h5 class="text-primary border-bottom pb-2 mb-3 mt-4">2. Essential Information</h5>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Meeting Point</label>
+                            <input type="text" class="form-control" name="meeting_point" value="{{ tour.meeting_point if tour else '' }}" {% if has_reservations %}readonly{% endif %} required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Duration (in minutes)</label>
+                            <input type="number" class="form-control" name="duration" value="{{ tour.duration if tour else '' }}" min="30" {% if has_reservations %}readonly{% endif %} required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Language</label>
+                            <select class="form-select" name="language" {% if has_reservations %}disabled{% endif %} required>
+                                {% for lang in languages %}
+                                    <option value="{{ lang }}" {% if tour and tour.language == lang %}selected{% endif %}>{{ lang }}</option>
+                                {% endfor %}
+                            </select>
+                            {% if has_reservations %}<input type="hidden" name="language" value="{{ tour.language }}">{% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Max Participants</label>
+                            <input type="number" class="form-control" name="max_participants" value="{{ tour.max_participants if tour else '' }}" min="1" {% if has_reservations %}readonly{% endif %} required>
+                        </div>
+                    </div>
+
+                    <h5 class="text-primary border-bottom pb-2 mb-3 mt-4">3. Weekly Schedule</h5>
+                    <div class="mb-4">
+                        <div class="form-text mb-3">Choose the days you offer this tour and indicate the start time.</div>
+                        <div class="row g-2">
+                            {% set days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'] %}
+                            {% for day in days %}
+                            <div class="col-md-6 col-lg-4">
+                                <div class="input-group input-group-sm mb-2">
+                                    <span class="input-group-text bg-light w-50">{{ day }}</span>
+                                    <input type="time" class="form-control" name="time_{{ day }}" 
+                                           value="{{ schedule[day] if schedule and day in schedule else '' }}"
+                                           {% if has_reservations %}readonly{% endif %}>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <h5 class="text-primary border-bottom pb-2 mb-3 mt-4">4. Promotional Photos (5 required)</h5>
+                    <div class="mb-4">
+                        <div class="form-text mb-2">Select 5 photos. Images must be in .jpg or .png format.</div>
+                        <div class="row g-3">
+                            {% for i in range(5) %}
+                            <div class="col-md-6">
+                                <label class="form-label small">Photo #{{ i+1 }}</label>
+                                <input class="form-control form-control-sm" type="file" name="photo_{{ i }}" accept="image/png, image/jpeg" {% if not tour %}required{% endif %}>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <div class="d-grid mt-5">
+                        <button type="submit" class="btn btn-success btn-lg">{% if tour %}Save Changes{% else %}Publish Tour{% endif %}</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+
+<script>
+// Frontend JavaScript validation to count the 4 stops
+function checkStopsCount() {
+    var stopsInput = document.getElementById('stops_input').value;
+    var stopsArray = stopsInput.split(',').filter(function(stop) {
+        return stop.trim() !== '';
+    });
+    
+    if (stopsArray.length < 4) {
+        document.getElementById('stops_error').style.display = 'block';
+        document.getElementById('stops_input').focus();
+        return false; // Prevent form submission
+    }
+    return true; // Allow submission
+}
+</script>
+{% endblock %}

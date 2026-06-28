@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+
+{% block title %}My Profile - Rabat Walking Tours{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-12">
+        <h2 class="fw-bold">Reserved Area: My Bookings</h2>
+        <p class="text-muted">Welcome {{ current_user.first_name }}, here is the summary of your upcoming tours.</p>
+    </div>
+</div>
+
+<section class="row">
+    {% if reservations %}
+        {% for res in reservations %}
+        <div class="col-md-6 mb-4">
+            <div class="card shadow-sm h-100 border-start border-primary border-4">
+                <div class="card-body">
+                    <h5 class="card-title text-primary">{{ res.title }}</h5>
+                    <p class="mb-1"><strong>📅 Date:</strong> {{ res.tour_date }}</p>
+                    <p class="mb-1"><strong>📍 Meeting Point:</strong> {{ res.meeting_point }}</p>
+                    <p class="mb-1"><strong>👥 Booked People:</strong> {{ res.num_people }}</p>
+                    
+                    {% if res.guests_names %}
+                        <p class="mb-3 text-muted small"><em>Extra guests: {{ res.guests_names }}</em></p>
+                    {% endif %}
+                    
+                    <hr>
+                    <!-- 24-hour cancellation logic -->
+                    {% if res.can_cancel %}
+                        <form method="POST" action="/cancel_reservation/{{ res.id }}" onsubmit="return confirm('Are you sure you want to cancel this booking?');">
+                            <button type="submit" class="btn btn-outline-danger btn-sm">Cancel Booking</button>
+                        </form>
+                    {% else %}
+                        <div class="alert alert-warning py-1 px-2 mb-0 small text-center" role="alert">
+                            Less than 24 hours left. Cancellation is no longer possible.
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    {% else %}
+        <div class="col-12 text-center py-5 bg-light rounded">
+            <h4 class="text-muted">You haven't booked any tours yet.</h4>
+            <a href="{{ url_for('home') }}" class="btn btn-primary mt-3">Explore available Tours</a>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

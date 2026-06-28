@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+
+{% block title %}Registration - Rabat Walking Tours{% endblock %}
+
+{% block content %}
+<section class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="card shadow-sm border-0 mt-4">
+            <div class="card-header bg-primary text-white text-center py-3">
+                <h4 class="mb-0">Create an Account</h4>
+            </div>
+            <div class="card-body p-4">
+                <form method="POST" action="{{ url_for('register') }}">
+                    
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label for="first_name" class="form-label">First Name</label>
+                            <input type="text" class="form-control" id="first_name" name="first_name" required>
+                        </div>
+                        <div class="col-md-6 mt-3 mt-md-0">
+                            <label for="last_name" class="form-label">Last Name</label>
+                            <input type="text" class="form-control" id="last_name" name="last_name" required>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="email" class="form-label">Email Address</label>
+                        <input type="email" class="form-control" id="email" name="email" required>
+                        <div class="form-text">Your email will be used to log in to the site.</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="password" class="form-label">Password</label>
+                        <input type="password" class="form-control" id="password" name="password" required>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label d-block">Register as:</label>
+                        <div class="form-check form-check-inline">
+                            <input class="form-check-input" type="radio" name="role" id="role_participant" value="participant" checked onclick="toggleGuideFields(false)">
+                            <label class="form-check-label" for="role_participant">Participant</label>
+                        </div>
+                        <div class="form-check form-check-inline">
+                            <input class="form-check-input" type="radio" name="role" id="role_guide" value="guide" onclick="toggleGuideFields(true)">
+                            <label class="form-check-label" for="role_guide">Tour Guide</label>
+                        </div>
+                    </div>
+
+                    <div id="guide_fields" class="mb-4 bg-light p-3 rounded" style="display: none;">
+                        <label class="form-label fw-bold">Spoken Languages (guides only):</label>
+                        <div class="form-text mb-2">Select at least one language you will conduct tours in.</div>
+                        
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="languages" value="Italiano" id="lang_it">
+                            <label class="form-check-label" for="lang_it">Italian</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="languages" value="Inglese" id="lang_en">
+                            <label class="form-check-label" for="lang_en">English</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="languages" value="Spagnolo" id="lang_es">
+                            <label class="form-check-label" for="lang_es">Spanish</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="languages" value="Francese" id="lang_fr">
+                            <label class="form-check-label" for="lang_fr">French</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="languages" value="Arabo" id="lang_ar">
+                            <label class="form-check-label" for="lang_ar">Arabic</label>
+                        </div>
+                    </div>
+
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-primary btn-lg">Register</button>
+                    </div>
+                </form>
+            </div>
+            <div class="card-footer text-center bg-white border-0 py-3">
+                Already have an account? <a href="{{ url_for('login') }}">Log in here</a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<script>
+// Script to show/hide languages based on the selected role
+function toggleGuideFields(isGuide) {
+    var guideFields = document.getElementById('guide_fields');
+    if (isGuide) {
+        guideFields.style.display = 'block';
+    } else {
+        guideFields.style.display = 'none';
+        // Uncheck languages if switching back to "participant"
+        var checkboxes = document.querySelectorAll('input[name="languages"]');
+        checkboxes.forEach(function(checkbox) { checkbox.checked = false; });
+    }
+}
+</script>
+{% endblock %}

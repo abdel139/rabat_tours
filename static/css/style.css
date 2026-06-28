@@ -1,0 +1,81 @@
+body {
+  /* background-color: #f0f0f0; */
+  font-family: Arial, sans-serif;
+}
+
+nav {
+  /* background-color: #333; */
+  /* color: #fff; */
+  padding: 10px;
+}
+nav a {
+  /* color: #fff; */
+  margin-right: 15px;
+  text-decoration: none;
+}
+nav a:hover {
+  text-decoration: underline;
+}
+.container {
+  max-width: 1200px;
+  margin: 20px auto;
+  padding: 20px;
+  /* background-color: #fff; */
+  /* box-shadow: 0 0 10px rgba(0, 0, 0, 0.1); */
+}
+
+
+.bg_banner{
+  position:absolute;
+  top:0;
+  left:0;
+}
+.space_top{
+  margin-top: 300px;
+}
+
+
+.form-range-placeholder{
+  display: flex;
+  justify-content: space-between;
+  margin-top: 5px;
+  color:rgba(0, 0, 0, 0.494);
+  position: relative;
+}
+
+#bg{
+  background-image: url("../images/rabat_bg.jpg");
+  background-size: cover;
+  background-position: center;
+  height: 400px;
+  position: relative;
+  overflow: hidden;
+  background-position:top;
+  animation-name: myAnimation;
+  animation-direction: alternate;
+  animation-duration: 10s;
+  animation-delay: 1s;
+  animation-iteration-count: infinite;
+  animation-timing-function: ease-in-out;
+}
+#bg:before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  /* background-color: rgba(0, 0, 0, 0.266); */
+  background-image: radial-gradient(#00000056,#00000000);
+}
+
+#hero{
+  position: relative;
+  z-index: 1;
+}
+
+
+@keyframes myAnimation {
+  from {background-position:top;}
+  to {background-position:bottom;}
+}

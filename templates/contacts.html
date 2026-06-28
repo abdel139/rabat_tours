@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block title %}Contact Us - Rabat Walking Tours{% endblock %}
+
+{% block content %}
+<div class="row mb-5">
+    <div class="col-12 text-center">
+        <h1 class="display-5 fw-bold text-primary mb-3">Contact Us</h1>
+        <p class="lead text-muted">Do you have any questions or need assistance? Our team is here to help.</p>
+    </div>
+</div>
+
+<section class="row justify-content-center">
+    <section class="col-md-5 mb-4 mb-md-0">
+        <div class="card border-0 shadow-sm h-100 bg-light">
+            <div class="card-body p-4">
+                <h4 class="fw-bold mb-4">Contact Information</h4>
+                <ul class="list-unstyled mb-0">
+                    <li class="mb-3 d-flex align-items-center">
+                        <span class="fs-4 me-3">📍</span>
+                        <span>Medina of Rabat, Morocco<br><small class="text-muted">Operational Headquarters</small></span>
+                    </li>
+                    <li class="mb-3 d-flex align-items-center">
+                        <span class="fs-4 me-3">✉️</span>
+                        <span>info@rabattours.com</span>
+                    </li>
+                    <li class="mb-3 d-flex align-items-center">
+                        <span class="fs-4 me-3">📞</span>
+                        <span>+212 555-0198<br><small class="text-muted">Mon - Fri, 9:00 AM - 6:00 PM</small></span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </section>
+    
+    <section class="col-md-7">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4">
+                <h4 class="fw-bold mb-4">Send us a Message</h4>
+                <form method="POST" action="{{ url_for('contacts') }}">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="nome" class="form-label">Name</label>
+                            <input type="text" class="form-control" id="nome" name="nome" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="email" class="form-label">Email</label>
+                            <input type="email" class="form-control" id="email" name="email" required>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="oggetto" class="form-label">Subject</label>
+                        <input type="text" class="form-control" id="oggetto" name="oggetto" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="messaggio" class="form-label">Message</label>
+                        <textarea class="form-control" id="messaggio" name="messaggio" rows="4" required></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Send Message</button>
+                </form>
+            </div>
+        </div>
+    </section>
+</section>
+{% endblock %}

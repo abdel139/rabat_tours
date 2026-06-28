@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+
+{% block title %}Submit Report - Rabat Walking Tours{% endblock %}
+
+{% block content %}
+<section class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="card shadow border-0 mt-4">
+            <div class="card-header bg-info text-white py-3">
+                <h4 class="mb-0">📸 Submit Final Tour Report</h4>
+            </div>
+            
+            <div class="card-body p-4">
+                <div class="alert alert-secondary mb-4">
+                    <strong>Tour:</strong> {{ tour.title }}<br>
+                    <strong>Date:</strong> {{ date }}
+                </div>
+
+                <p class="text-muted mb-4">Congratulations on completing the tour! Please complete the report by entering the actual number of participants who attended and uploading a group photo.</p>
+
+                <form method="POST" enctype="multipart/form-data">
+                    
+                    <div class="mb-4">
+                        <label for="actual_participants" class="form-label fw-bold">Actual Participants</label>
+                        <input type="number" class="form-control" id="actual_participants" name="actual_participants" min="0" max="{{ tour.max_participants }}" required>
+                        <div class="form-text">How many people actually attended the event?</div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="proof_photo" class="form-label fw-bold">Upload Proof Photo (required)</label>
+                        <input class="form-control" type="file" id="proof_photo" name="proof_photo" accept="image/png, image/jpeg" required>
+                        <div class="form-text">Must show the tour participants. Accepted formats: JPG, PNG.</div>
+                    </div>
+
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-info text-white btn-lg fw-bold">Submit Final Report</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

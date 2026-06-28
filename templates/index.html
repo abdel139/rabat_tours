@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+
+{% block title %}Home - Rabat Walking Tours{% endblock %}
+
+{% block content %}
+<div class="p-5 mb-5 bg-primary text-white rounded-3 shadow-sm text-center" id="bg">
+    <div class="container-fluid py-5" id="hero">
+        <h1 class="display-4 fw-bold">Discover the magic of Rabat</h1>
+        <p class="col-md-8 mx-auto fs-5 mt-3">Explore the city's secrets with our expert local guides. Book your next free walking tour now!</p>
+        {% if not current_user.is_authenticated %}
+            <a href="{{ url_for('register') }}" class="btn btn-warning btn-lg fw-bold mt-3">Join us</a>
+        {% endif %}
+    </div>
+</div>
+
+<section class="card shadow-sm border-0 mb-5">
+    <div class="card-body">
+        <form method="GET" action="{{ url_for('home') }}" class="row g-3 align-items-end">
+            <div class="col-md-3">
+                <label for="language" class="form-label fw-bold text-primary">🗣️ Language</label>
+                <select name="language" id="language" class="form-select">
+                    <option value="">All languages</option>
+                    <option value="Italian" {% if language_filter == 'Italian' %}selected{% endif %}>Italian</option>
+                    <option value="English" {% if language_filter == 'English' %}selected{% endif %}>English</option>
+                    <option value="French" {% if language_filter == 'French' %}selected{% endif %}>French</option>
+                    <option value="Spanish" {% if language_filter == 'Spanish' %}selected{% endif %}>Spanish</option>
+                    <option value="Arabic" {% if language_filter == 'Arabic' %}selected{% endif %}>Arabic</option>
+                </select>
+            </div>
+            
+            <div class="col-md-3">
+                <label for="day" class="form-label fw-bold text-primary">📅 Day</label>
+                <select name="day" id="day" class="form-select">
+                    <option value="">Any day</option>
+                    <option value="Monday" {% if day_filter == 'Monday' %}selected{% endif %}>Monday</option>
+                    <option value="Tuesday" {% if day_filter == 'Tuesday' %}selected{% endif %}>Tuesday</option>
+                    <option value="Wednesday" {% if day_filter == 'Wednesday' %}selected{% endif %}>Wednesday</option>
+                    <option value="Thursday" {% if day_filter == 'Thursday' %}selected{% endif %}>Thursday</option>
+                    <option value="Friday" {% if day_filter == 'Friday' %}selected{% endif %}>Friday</option>
+                    <option value="Saturday" {% if day_filter == 'Saturday' %}selected{% endif %}>Saturday</option>
+                    <option value="Sunday" {% if day_filter == 'Sunday' %}selected{% endif %}>Sunday</option>
+                </select>
+            </div>
+            
+            <div class="col-md-4">
+                <label for="duration" class="form-label fw-bold text-primary">⏱️ Max Duration: <span id="durata_val" class="text-dark">{{ duration_filter if duration_filter else '180' }}</span> min</label>
+                <input type="range" class="form-range" min="30" max="180" step="30" id="duration" name="duration" value="{{ duration_filter if duration_filter else '180' }}" oninput="document.getElementById('durata_val').innerText = this.value">
+            </div>
+            
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-primary w-100 fw-bold">Search Tours</button>
+            </div>
+        </form>
+    </div>
+</section>
+
+<div class="row mb-4">
+    <div class="col-12 d-flex justify-content-between align-items-center border-bottom pb-2">
+        <h2 class="fw-bold mb-0">Available Tours</h2>
+        {% if language_filter or day_filter or duration_filter %}
+            <a href="{{ url_for('home') }}" class="btn btn-sm btn-outline-danger">Clear Filters</a>
+        {% endif %}
+    </div>
+</div>
+
+<section class="row g-4">
+    {% if tours %}
+        {% for tour in tours %}
+        <div class="col-md-6 col-lg-4">
+            <div class="card h-100 shadow-sm border-0">
+                <img src="{{ url_for('static', filename='tour_images/tour-' + tour.id|string + '-photo0.jpg') }}" class="card-img-top" alt="{{ tour.title }}" onerror="this.src='https://via.placeholder.com/400x250?text=Rabat+Tour'">
+                
+                <div class="card-body align-content-end">
+                    <span class="badge bg-info text-dark mb-2">{{ tour.language }}</span>
+                    <h5 class="card-title fw-bold text-primary">{{ tour.title }}</h5>
+                    <p class="card-text text-muted small">{{ tour.description | truncate(100) }}</p>
+                    
+                    <ul class="list-unstyled mb-0 mt-3 small">
+                        <li><strong>⏱️ Duration:</strong> {{ tour.duration }} min</li>
+                        <li><strong>📍 Meeting Point:</strong> {{ tour.meeting_point | truncate(30) }}</li>
+                        <li><strong>👤 Guide:</strong> {{ tour.first_name }} {{ tour.last_name }}</li>
+                    </ul>
+                </div>
+                <div class="card-footer bg-white border-0 text-center pb-3">
+                    <a href="/tour/{{ tour.id }}" class="btn btn-outline-primary w-100">See Details & Book</a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    {% else %}
+        <div class="col-12 text-center py-5 bg-light rounded">
+            <h4 class="text-muted">No tours match your search criteria.</h4>
+            <p>Try adjusting the filters to see more results.</p>
+            <a href="{{ url_for('home') }}" class="btn btn-primary mt-2">Show all tours</a>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

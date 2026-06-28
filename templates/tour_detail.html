@@ -1,0 +1,185 @@
+{% extends "base.html" %}
+
+{% block title %}{{ tour.title }} - Rabat Walking Tours{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{{ url_for('home') }}">Home</a></li>
+                <li class="breadcrumb-item active" aria-current="page">{{ tour.title }}</li>
+            </ol>
+        </nav>
+        <h1 class="display-5 fw-bold text-primary">{{ tour.title }}</h1>
+        <p class="text-muted fs-5">Guided by: <strong>{{ tour.first_name }} {{ tour.last_name }}</strong></p>
+    </div>
+</div>
+
+<section class="row">
+    <div class="col-md-8 mb-4">
+        
+        <div class="mb-5">
+            <h4 class="mb-3">Photo Gallery</h4>
+            <div class="row g-2">
+                {% for i in range(5) %}
+                <div class="col-4">
+                    <img src="{{ url_for('static', filename='tour_images/tour-' + tour.id|string + '-photo' + i|string + '.jpg') }}" class="img-fluid rounded shadow-sm" alt="Tour Photo">
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <h4 class="mb-3">The Tour</h4>
+        <p class="lead">{{ tour.description }}</p>
+
+        <h4 class="mt-5 mb-3">Itinerary Stops</h4>
+        <ul class="list-group list-group-flush mb-5 border rounded">
+            {% for stop in tour.stops.split(',') %}
+                <li class="list-group-item bg-light">📍 {{ stop.strip() }}</li>
+            {% endfor %}
+        </ul>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card shadow-sm border-primary">
+            <div class="card-header bg-primary text-white">
+                <h5 class="card-title mb-0">Practical Information</h5>
+            </div>
+            <div class="card-body">
+                <ul class="list-unstyled">
+                    <li class="mb-3"><strong>⏱️ Duration:</strong> {{ tour.duration }} minutes</li>
+                    <li class="mb-3"><strong>🌍 Language:</strong> {{ tour.language }}</li>
+                    <li class="mb-3"><strong>📍 Meeting Point:</strong><br> {{ tour.meeting_point }}</li>
+                    <li class="mb-3"><strong>👥 Max Participants:</strong> {{ tour.max_participants }}</li>
+                </ul>
+                
+                <hr>
+                
+                <h6 class="fw-bold">Available Times:</h6>
+                <ul class="mb-4">
+                    {% for schedule_item in schedule %}
+                        <li>{{ schedule_item.day_of_week }} at {{ schedule_item.start_time }}</li>
+                    {% else %}
+                        <li class="text-danger">No scheduled times</li>
+                    {% endfor %}
+                </ul>
+
+                {% if current_user.is_authenticated %}
+                    {% if current_user.role == 'participant' %}
+                        <hr>
+                        <h6 class="fw-bold text-success mb-3">Book this tour</h6>
+                        <form method="POST" action="/book/{{ tour.id }}">
+                            
+                            <div class="mb-3">
+                                <label for="tour_date" class="form-label small">Select Date:</label>
+                                <input type="date" class="form-control form-control-sm" id="tour_date" name="tour_date" required>
+                                <small id="availability_msg" class="mt-1 d-block"></small>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="num_people" class="form-label small" id="num_people_label">Number of People (max 4):</label>
+                                <select class="form-select form-select-sm" id="num_people" name="num_people" onchange="toggleGuestFields()">
+                                    <option value="1">1 (Just me)</option>
+                                    <option value="2">2</option>
+                                    <option value="3">3</option>
+                                    <option value="4">4</option>
+                                </select>
+                            </div>
+                            
+                            <div id="guest_fields" style="display: none;">
+                                <label class="form-label small">Extra Guest Names:</label>
+                                <input type="text" class="form-control form-control-sm mb-2" id="guest_1" name="guest_1" placeholder="Guest Name 1" style="display: none;">
+                                <input type="text" class="form-control form-control-sm mb-2" id="guest_2" name="guest_2" placeholder="Guest Name 2" style="display: none;">
+                                <input type="text" class="form-control form-control-sm mb-3" id="guest_3" name="guest_3" placeholder="Guest Name 3" style="display: none;">
+                            </div>
+                            
+                            <button type="submit" id="book_submit_btn" class="btn btn-success w-100">Confirm Booking</button>
+                        </form>
+                        
+                        <script>
+                            function toggleGuestFields() {
+                                const num = parseInt(document.getElementById('num_people').value);
+                                document.getElementById('guest_fields').style.display = num > 1 ? 'block' : 'none';
+                                
+                                const g1 = document.getElementById('guest_1');
+                                const g2 = document.getElementById('guest_2');
+                                const g3 = document.getElementById('guest_3');
+                                
+                                g1.style.display = num >= 2 ? 'block' : 'none';
+                                g1.required = num >= 2;
+
+                                g2.style.display = num >= 3 ? 'block' : 'none';
+                                g2.required = num >= 3;
+
+                                g3.style.display = num == 4 ? 'block' : 'none';
+                                g3.required = num == 4;
+                            }
+
+                            document.getElementById('tour_date').min = new Date().toISOString().split("T")[0];
+                            const max_people = document.getElementById('num_people_label');
+
+                            document.getElementById('tour_date').addEventListener('change', function() {
+                                const selectedDate = this.value;
+                                const tourId = "{{ tour.id }}";
+                                const msgElement = document.getElementById('availability_msg');
+                                const numPeopleSelect = document.getElementById('num_people');
+                                const submitBtn = document.getElementById('book_submit_btn');
+
+                                if (selectedDate) {
+                                    msgElement.className = "text-muted small mt-1 d-block";
+                                    msgElement.textContent = "Checking availability...";
+
+                                    fetch(`/api/available_seats/${tourId}?date=${selectedDate}`)
+                                        .then(response => response.json())
+                                        .then(data => {
+                                            if (data.available_seats !== undefined) {
+                                                if (data.available_seats <= 0) {
+                                                    msgElement.className = "text-danger fw-bold mt-1 d-block";
+                                                    msgElement.textContent = "Tour sold out for this date!";
+                                                    submitBtn.disabled = true;
+                                                    numPeopleSelect.disabled = true;
+                                                } else {
+                                                    msgElement.className = "text-success fw-bold mt-1 d-block";
+                                                    msgElement.textContent = `Available spots: ${data.available_seats} of ${data.max_participants}`;
+                                                    submitBtn.disabled = false;
+                                                    numPeopleSelect.disabled = false;
+
+                                                    const maxAllowed = Math.min(4, data.available_seats);
+                                                    
+                                                    max_people.textContent = `Number of People (max ${maxAllowed}):`;
+                                                    Array.from(numPeopleSelect.options).forEach(opt => {
+                                                        opt.disabled = parseInt(opt.value) > maxAllowed;
+                                                    });
+
+                                                    if (parseInt(numPeopleSelect.value) > maxAllowed) {
+                                                        numPeopleSelect.value = "1";
+                                                        toggleGuestFields();
+                                                    }
+                                                }
+                                            }
+                                        })
+                                        .catch(error => {
+                                            console.error('Fetch error:', error);
+                                            msgElement.textContent = "Could not verify availability at the moment.";
+                                        });
+                                } else {
+                                    msgElement.textContent = "";
+                                    submitBtn.disabled = false;
+                                    numPeopleSelect.disabled = false;
+                                }
+                            });
+                        </script>
+                    {% else %}
+                        <div class="alert alert-warning p-2 small mt-3">Access Denied: Guides cannot book tours as participants.</div>
+                    {% endif %}
+                {% else %}
+                    <div class="d-grid gap-2 mt-3">
+                        <a href="{{ url_for('login') }}" class="btn btn-secondary">Log in to book</a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
