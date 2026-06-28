@@ -4,47 +4,114 @@
 
 {% block content %}
 <div class="row mb-4">
-    <div class="col-md-12">
-        <h2 class="fw-bold">Reserved Area: My Bookings</h2>
-        <p class="text-muted">Welcome {{ current_user.first_name }}, here is the summary of your upcoming tours.</p>
+    <div class="col-12">
+        <h2 class="fw-bold text-primary">Reserved Area</h2>
+        <p class="text-muted">Manage your personal information and check your upcoming tours.</p>
     </div>
 </div>
 
-<section class="row">
-    {% if reservations %}
-        {% for res in reservations %}
-        <div class="col-md-6 mb-4">
-            <div class="card shadow-sm h-100 border-start border-primary border-4">
-                <div class="card-body">
-                    <h5 class="card-title text-primary">{{ res.title }}</h5>
-                    <p class="mb-1"><strong>📅 Date:</strong> {{ res.tour_date }}</p>
-                    <p class="mb-1"><strong>📍 Meeting Point:</strong> {{ res.meeting_point }}</p>
-                    <p class="mb-1"><strong>👥 Booked People:</strong> {{ res.num_people }}</p>
-                    
-                    {% if res.guests_names %}
-                        <p class="mb-3 text-muted small"><em>Extra guests: {{ res.guests_names }}</em></p>
-                    {% endif %}
-                    
-                    <hr>
-                    <!-- 24-hour cancellation logic -->
-                    {% if res.can_cancel %}
-                        <form method="POST" action="/cancel_reservation/{{ res.id }}" onsubmit="return confirm('Are you sure you want to cancel this booking?');">
-                            <button type="submit" class="btn btn-outline-danger btn-sm">Cancel Booking</button>
-                        </form>
+<div class="row">
+    <div class="col-lg-3 mb-4">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-dark text-white py-3">
+                <h5 class="mb-0">My Profile</h5>
+            </div>
+            <div class="card-body text-center pt-4">
+                
+                <div class="mb-3 d-flex justify-content-center">
+                    {% if current_user.profile_photo %}
+                        <img src="{{ url_for('static', filename='profile_images/' + current_user.profile_photo) }}" 
+                             alt="Profile Photo" 
+                             class="rounded-circle object-fit-cover shadow" 
+                             width= "100px" height="100px">
                     {% else %}
-                        <div class="alert alert-warning py-1 px-2 mb-0 small text-center" role="alert">
-                            Less than 24 hours left. Cancellation is no longer possible.
+                        <div class=" img_alt rounded-circle bg-primary text-white d-flex align-items-center justify-content-center shadow" >
+                            {{ current_user.first_name[0] | upper }}
+                        </div>
+                    {% endif %}
+                </div>
+                
+                <h5 class="fw-bold mb-0">{{ current_user.first_name }} {{ current_user.last_name }}</h5>
+                <p class="small text-muted mb-3">{{ current_user.email }}</p>
+                
+                <form action="{{ url_for('upload_profile_photo') }}" method="POST" enctype="multipart/form-data" class="mb-4">
+                    <div class="input-group input-group-sm mx-auto">
+                        <input type="file" class="form-control" id="profile_photo" name="profile_photo" accept="image/*" required>
+                        <button class="btn btn-outline-primary" type="submit">Upload</button>
+                    </div>
+                </form>
+
+                <hr class="text-muted">
+
+                <h6 class="fw-bold text-start mb-3">Edit Personal Details</h6>
+                <form action="{{ url_for('update_profile') }}" method="POST" class="text-start">
+                    <div class="mb-3">
+                        <label for="first_name" class="form-label small text-muted mb-1">First Name</label>
+                        <input type="text" class="form-control form-control-sm" id="first_name" name="first_name" value="{{ current_user.first_name }}" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="last_name" class="form-label small text-muted mb-1">Last Name</label>
+                        <input type="text" class="form-control form-control-sm" id="last_name" name="last_name" value="{{ current_user.last_name }}" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small text-muted mb-1">Email Address</label>
+                        <input type="email" class="form-control form-control-sm" value="{{ current_user.email }}" disabled readonly>
+                        <small class="text-muted">Email cannot be changed.</small>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-sm w-100 fw-bold">Save Changes</button>
+                </form>
+
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-header bg-white border-bottom py-3 d-flex justify-content-between align-items-center">
+                <h5 class="mb-0 fw-bold text-dark">My Bookings</h5>
+            </div>
+            <div class="card-body bg-light">
+                <div class="row g-4">
+                    {% if reservations %}
+                        {% for res in reservations %}
+                        <div class="col-md-6">
+                            <div class="card shadow-sm h-100 border-0 border-start border-primary border-4">
+                                <div class="card-body">
+                                    <h5 class="card-title text-primary fw-bold mb-3">{{ res.title }}</h5>
+                                    
+                                    <ul class="list-unstyled small mb-3">
+                                        <li class="mb-2"><strong>📅 Date:</strong> {{ res.tour_date }}</li>
+                                        <li class="mb-2"><strong>📍 Meeting Point:</strong> {{ res.meeting_point }}</li>
+                                        <li class="mb-2"><strong>👥 Booked People:</strong> {{ res.num_people }}</li>
+                                        {% if res.guests_names %}
+                                            <li class="text-muted mt-2"><em>Extra guests: {{ res.guests_names }}</em></li>
+                                        {% endif %}
+                                    </ul>
+                                    
+                                    <hr>
+                                   
+                                    {% if res.can_cancel %}
+                                        <form method="POST" action="/cancel_reservation/{{ res.id }}" onsubmit="return confirm('Are you sure you want to cancel this booking?');">
+                                            <button type="submit" class="btn btn-outline-danger btn-sm w-100">Cancel Booking</button>
+                                        </form>
+                                    {% else %}
+                                        <div class="alert alert-warning py-2 px-2 mb-0 small text-center" role="alert">
+                                            Less than 24h left. Cannot cancel.
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="col-12 text-center py-5">
+                            <h5 class="text-muted">You haven't booked any tours yet.</h5>
+                            <a href="{{ url_for('home') }}" class="btn btn-primary mt-3 px-4">Explore Tours</a>
                         </div>
                     {% endif %}
                 </div>
             </div>
         </div>
-        {% endfor %}
-    {% else %}
-        <div class="col-12 text-center py-5 bg-light rounded">
-            <h4 class="text-muted">You haven't booked any tours yet.</h4>
-            <a href="{{ url_for('home') }}" class="btn btn-primary mt-3">Explore available Tours</a>
-        </div>
-    {% endif %}
-</section>
+    </div>
+</div>
 {% endblock %}

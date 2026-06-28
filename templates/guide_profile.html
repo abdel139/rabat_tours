@@ -3,68 +3,110 @@
 {% block title %}Guide Dashboard - Rabat Walking Tours{% endblock %}
 
 {% block content %}
-<div class="row align-items-center mb-4">
-    <div class="col-md-8">
+<div class="row mb-4">
+    <div class="col-12">
         <h2 class="fw-bold text-primary">Guide Dashboard</h2>
-        <p class="text-muted">Welcome back {{ current_user.first_name }}! Here you can manage your tours and monitor bookings.</p>
-    </div>
-    <div class="col-md-4 text-md-end mt-3 mt-md-0">
-        <a href="{{ url_for('create_tour') }}" class="btn btn-success btn-lg shadow-sm">➕ Create New Tour</a>
+        <p class="text-muted">Welcome back, {{ current_user.first_name }}! Manage your tours and track performance here.</p>
     </div>
 </div>
 
-<section class="row">
-    {% if tours_data %}
-        {% for data in tours_data %}
-        <div class="col-12 mb-5">
-            <div class="card shadow-sm border-0 border-top border-primary border-4">
-                <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
-                    <h4 class="mb-0 text-primary">{{ data.tour.title }}</h4>
-                    <span class="badge bg-secondary fs-6">{{ data.tour.language }}</span>
+<div class="row">
+    <div class="col-lg-3 mb-4">
+        <div class="card shadow-sm border-0">
+             <div class="card-header bg-dark text-white py-3">
+                <h5 class="mb-0">My Profile</h5>
+            </div>
+            <div class="card-body text-center pt-4">
+                <div class="mb-3 d-flex justify-content-center">
+                    {% if current_user.profile_photo %}
+                        <img src="{{ url_for('static', filename='profile_images/' + current_user.profile_photo) }}" 
+                             class="rounded-circle shadow-sm object-fit-cover" width= "100px" height="100px">
+                    {% else %}
+                        <div class="img_alt rounded-circle bg-primary text-white d-flex align-items-center justify-content-center shadow-sm" >
+                            {{ current_user.first_name[0] | upper }}
+                        </div>
+                    {% endif %}
+                </div>
+
+                <h5 class="fw-bold mb-0">{{ current_user.first_name }} {{ current_user.last_name }}</h5>
+                <p class="small text-muted mb-3">{{ current_user.email }}</p>
+                
+                <form action="{{ url_for('upload_profile_photo') }}" method="POST" enctype="multipart/form-data" class="mb-4">
+                    <div class="input-group input-group-sm mx-auto">
+                        <input type="file" class="form-control" id="profile_photo" name="profile_photo" accept="image/*" required>
+                        <button class="btn btn-outline-primary" type="submit">Upload</button>
+                    </div>
+                </form>
+
+                <hr class="text-muted">
+
+                <h6 class="fw-bold text-start mb-3">Edit Personal Details</h6>
+                <form action="{{ url_for('update_profile') }}" method="POST" class="text-start">
+                    <div class="mb-3">
+                        <label for="first_name" class="form-label small text-muted mb-1">First Name</label>
+                        <input type="text" class="form-control form-control-sm" id="first_name" name="first_name" value="{{ current_user.first_name }}" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="last_name" class="form-label small text-muted mb-1">Last Name</label>
+                        <input type="text" class="form-control form-control-sm" id="last_name" name="last_name" value="{{ current_user.last_name }}" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small text-muted mb-1">Email Address</label>
+                        <input type="email" class="form-control form-control-sm" value="{{ current_user.email }}" disabled readonly>
+                        <small class="text-muted">Email cannot be changed.</small>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-sm w-100 fw-bold">Save Changes</button>
+                </form>
+            </div>
+        </div>
+        
+    </div>
+    
+    <div class="col-lg-9">
+        <div class="d-grid">
+            <a href="{{ url_for('create_tour') }}" class="btn btn-success btn-lg shadow-sm mb-3">➕ Create New Tour</a>
+        </div>
+        <h3>Your tours:</h3>
+        {% if tours_data %}
+            {% for data in tours_data %}
+            <div class="card shadow-sm border-0 mb-4">
+                <div class="card-header bg-white py-3 border-0 d-flex justify-content-between align-items-center">
+                    <h4 class="mb-0 fw-bold text-primary">{{ data.tour.title }}</h4>
+                    <span class="badge bg-info text-dark">{{ data.tour.language }}</span>
                 </div>
                 
-                <div class="card-body">
-                    <!-- Date Summary (Total participants per date) -->
-                    <div class="mb-4 p-3 bg-light rounded">
-                        <h6 class="fw-bold text-uppercase mb-3">Expected Participants Summary by Date</h6>
-                        {% if data.date_summary %}
-                            <div class="row g-3">
-                                {% for date, info in data.date_summary.items() %}
-                                <div class="col-sm-6 col-md-4 col-lg-3">
-                                    <div class="card border-0 shadow-sm text-center h-100">
-                                        <div class="card-body py-2 d-flex flex-column justify-content-center align-items-center">
-                                            <h6 class="card-title text-muted mb-1">{{ date }}</h6>
-                                            <div><span class="fs-4 fw-bold text-success">{{ info.total }}</span><span class="small text-muted"> / {{ data.tour.max_participants }} max</span></div>
-                                            
-                                            <!-- REPORT LOGIC -->
-                                            {% if info.is_past %}
-                                                {% if info.has_report %}
-                                                    <span class="badge bg-success mt-2 p-2">✅ Report Submitted</span>
-                                                {% else %}
-                                                    <a href="{{ url_for('submit_report', tour_id=data.tour.id, date=date) }}" class="btn btn-sm btn-outline-info mt-2">📸 Submit Report</a>
-                                                {% endif %}
-                                            {% else %}
-                                                <span class="badge bg-secondary mt-2 p-2">⏳ Scheduled</span>
-                                            {% endif %}
-                                        </div>
-                                    </div>
-                                </div>
-                                {% endfor %}
+                <div class="card-body bg-light">
+                    <h6 class="fw-bold text-uppercase small text-muted mb-3">Participation Summary</h6>
+                    <div class="row g-2 mb-4">
+                        {% for date, info in data.date_summary.items() %}
+                        <div class="col-auto">
+                            <div class="card border-0 shadow-sm p-2 text-center">
+                                <div class="small fw-bold">{{ date }}</div>
+                                <div class="fs-5 text-success">{{ info.total }} <span class="small text-muted">/ {{ data.tour.max_participants }}</span></div>
+                                
+                                {% if info.is_past %}
+                                    {% if info.has_report %}
+                                        <span class="badge bg-success mt-1 small">✅ Done</span>
+                                    {% else %}
+                                        <a href="{{ url_for('submit_report', tour_id=data.tour.id, date=date) }}" class="btn btn-xs btn-outline-info mt-1 small">📸 Report</a>
+                                    {% endif %}
+                                {% else %}
+                                    <span class="badge bg-secondary mt-1 small">⏳ Pending</span>
+                                {% endif %}
                             </div>
-                        {% else %}
-                            <p class="text-muted mb-0 small">No dates currently booked.</p>
-                        {% endif %}
+                        </div>
+                        {% endfor %}
                     </div>
 
-                    <h6 class="fw-bold mb-3">Booking Details</h6>
+                    <h6 class="fw-bold text-uppercase small text-muted mb-2">Booking List</h6>
                     {% if data.reservations %}
                         <div class="table-responsive">
-                            <table class="table table-hover table-bordered align-middle">
-                                <thead class="table-light">
-                                    <tr>
-                                        <th>Tour Date</th>
-                                        <th>Booked by</th>
-                                        <th>Total People</th>
+                            <table class="table table-hover table-sm align-middle bg-white rounded shadow-sm">
+                                <thead>
+                                    <tr class="small text-muted">
+                                        <th>Date</th>
+                                        <th>Participant</th>
+                                        <th>People</th>
                                         <th>Extra Guests</th>
                                     </tr>
                                 </thead>
@@ -81,22 +123,21 @@
                             </table>
                         </div>
                     {% else %}
-                        <div class="alert alert-secondary py-2">No one has booked this tour yet.</div>
+                        <p class="text-muted small">No bookings yet.</p>
                     {% endif %}
                 </div>
                 
-                <div class="card-footer bg-white text-end py-3">
-                    <a href="{{ url_for('edit_tour', tour_id=data.tour.id) }}" class="btn btn-outline-primary btn-sm">✏️ Edit Tour Info</a>
+                <div class="card-footer bg-white text-end border-0">
+                    <a href="{{ url_for('edit_tour', tour_id=data.tour.id) }}" class="btn btn-outline-primary btn-sm">✏️ Edit Tour Details</a>
                 </div>
             </div>
-        </div>
-        {% endfor %}
-    {% else %}
-        <div class="col-12 text-center py-5 bg-light rounded shadow-sm">
-            <h4 class="text-muted">You haven't created any tours yet.</h4>
-            <p class="text-muted mb-4">Start offering your experiences to the city's visitors!</p>
-            <a href="{{ url_for('create_tour') }}" class="btn btn-success btn-lg">➕ Create your first Tour</a>
-        </div>
-    {% endif %}
-</section>
+            {% endfor %}
+        {% else %}
+            <div class="text-center py-5 bg-white rounded shadow-sm border">
+                <h4 class="text-muted">You haven't created any tours yet.</h4>
+                <a href="{{ url_for('create_tour') }}" class="btn btn-success mt-3">➕ Create your first Tour</a>
+            </div>
+        {% endif %}
+    </div>
+</div>
 {% endblock %}

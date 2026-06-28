@@ -13,7 +13,8 @@ CREATE TABLE users (
     email TEXT UNIQUE NOT NULL,
     password TEXT NOT NULL,
     role TEXT NOT NULL, -- Can be 'guide' or 'participant'
-    languages TEXT -- Used only for guides (e.g., 'Italian, English')
+    languages TEXT, -- Used only for guides (e.g., 'Italian, English')
+    profile_photo TEXT
 );
 
 -- Tours Table

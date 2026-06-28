@@ -59,3 +59,16 @@ def get_all_guides_with_tours():
         guide['tours'] = [dict(row) for row in tours_cursor.fetchall()]
     conn.close()
     return guides_list
+
+
+def update_profile_photo(user_id, filename):
+    conn = get_db_connection()
+    conn.execute('UPDATE users SET profile_photo = ? WHERE id = ?', (filename, user_id))
+    conn.commit()
+    conn.close()
+
+def update_user_profile(user_id, first_name, last_name):
+    conn = get_db_connection()
+    conn.execute('UPDATE users SET first_name = ?, last_name = ? WHERE id = ?', (first_name, last_name, user_id))
+    conn.commit()
+    conn.close()

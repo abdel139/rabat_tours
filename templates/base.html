@@ -21,36 +21,45 @@
                 <span class="navbar-toggler-icon"></span>
          </button>
          <div class="collapse navbar-collapse" id="navbarNav">
-             <ul class="navbar-nav ms-auto">
+             <ul class="navbar-nav ms-auto align-items-center">
                  <li class="nav-item">
-                     <a class="nav-link" href="{{ url_for('home') }}">Home</a>
+                     <a class="nav-link hover_cls" href="{{ url_for('home') }}">Home</a>
                  </li>
                  
                  {% if current_user.is_authenticated %}
-                     <li class="nav-item">
-                         <!-- <span class="nav-link text-white fw-bold mx-2"><a href="{{url_for('profile')}}">Hello, {{ current_user.first_name }}!</a></span> -->
-                         <span class="nav-link text-white fw-bold mx-2">Hello, {{ current_user.first_name }}!</span>
-                     </li>
-                     {% if current_user.role == 'admin' %}
-                         <li class="nav-item">
-                             <a class="nav-link text-warning fw-bold" href="{{ url_for('admin_dashboard') }}">👑 Admin Panel</a>
-                         </li>
+                 <a class="nav-link text-info m-0 p-0" href="{{ url_for('profile') }}">
+
+                     {% if current_user.profile_photo %}
+                     <img src="{{ url_for('static', filename='profile_images/' + current_user.profile_photo) }}" 
+                     alt="Profile Photo" 
+                     class="rounded-circle object-fit-cover shadow-sm me-2" 
+                     width="40px" height="40px">
                      {% else %}
+                     <div class="base_cost rounded-circle bg-primary text-white d-inline-flex align-items-center justify-content-center shadow-sm me-2" 
+                     {{ current_user.first_name[0] | upper }}
+                    </div>
+                    {% endif %}
+                </a>
+                    {% if current_user.role == 'admin' %}
+                        <li class="nav-item">
+                             <a class="nav-link text-warning fw-bold hover_cls" href="{{ url_for('admin_dashboard') }}">👑 Admin Panel</a>
+                        </li>
+                    {% else %}
                          <li class="nav-item">
-                             <a class="nav-link text-info" href="{{ url_for('profile') }}">My Profile</a>
+                             <a class="nav-link text-info hover_cls" href="{{ url_for('profile') }}">My Profile</a>
                          </li>
                      {% endif %}
                     
                      <li class="nav-item">
-                         <a class="nav-link text-danger" href="{{ url_for('logout') }}">Logout</a>
+                         <a class="nav-link text-danger hover_cls" href="{{ url_for('logout') }}">Logout</a>
                      </li>
                  {% else %}
                  <!-- guest -->
                      <li class="nav-item">
-                         <a class="nav-link" href="{{ url_for('login') }}">Login</a>
+                         <a class="nav-link hover_cls" href="{{ url_for('login') }}">Login</a>
                      </li>
                      <li class="nav-item">
-                         <a class="nav-link" href="{{ url_for('register') }}">Register</a>
+                         <a class="nav-link hover_cls" href="{{ url_for('register') }}">Register</a>
                      </li>
                  {% endif %}
              </ul>

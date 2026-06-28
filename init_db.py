@@ -75,14 +75,14 @@ cursor.executemany("INSERT INTO tour_schedule (tour_id, day_of_week, start_time)
 cursor.execute(
     """INSERT INTO tours (title, description, meeting_point, duration, language, max_participants, stops, guide_id) 
        VALUES (?, ?, ?, ?, ?, ?, ?, ?)""",
-    ('Discover the Medina', 'A journey through the old streets of the medina.', 'Medina Entrance', 90, 'French', 10, 'Narrow streets, Souks, Café, Square', guida1_id)
+    ('Discover the Medina', 'A journey through the old streets of the medina.', 'Medina Entrance', 100, 'French', 13, 'Narrow streets, Souks, Café, Square', guida1_id)
 )
 tour3_id = cursor.lastrowid
 cursor.executemany("INSERT INTO tour_schedule (tour_id, day_of_week, start_time) VALUES (?, ?, ?)",
-                   [(tour3_id, 'Monday', '10:00'), (tour3_id, 'Thursday', '15:30')])
+                   [(tour3_id, 'Wednesday', '13:00'), (tour3_id, 'Friday', '18:30')])
 
 
-# --- INSERT DUMMY RESERVATIONS ---
+# --- RESERVATIONS ---
 today = datetime.now()
 past_date = (today - timedelta(days=3)).strftime('%Y-%m-%d')
 future_date = (today + timedelta(days=5)).strftime('%Y-%m-%d')

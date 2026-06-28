@@ -34,7 +34,7 @@
                             <label class="form-label fw-bold">Itinerary Stops</label>
                             <input type="text" class="form-control" id="stops_input" name="stops" value="{{ tour.stops if tour else '' }}" placeholder="e.g. Square A, Street B, Monument C, Park D" required>
                             <div class="form-text">Enter the names of the locations separated by a comma. <strong>At least 4 are required.</strong></div>
-                            <small id="stops_error" class="text-danger" style="display:none;">You must enter at least 4 stops!</small>
+                            <small id="stops_error" class="text-danger d-none">You must enter at least 4 stops!</small>
                         </div>
                     </div>
 

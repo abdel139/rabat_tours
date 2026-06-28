@@ -3,6 +3,7 @@ from datetime import datetime, timedelta
 from flask import Flask, render_template, request, redirect, url_for, flash, jsonify
 from flask_login import LoginManager, login_user, login_required, logout_user, current_user
 from werkzeug.security import generate_password_hash, check_password_hash
+from werkzeug.utils import secure_filename
 
 from models import User
 import users_dao
@@ -27,7 +28,8 @@ def load_user(user_id):
             last_name=user_db['last_name'], 
             email=user_db['email'], 
             role=user_db['role'],
-            languages=user_db['languages']
+            languages=user_db['languages'],
+            profile_photo=dict(user_db).get('profile_photo')
         )
     return None
 
@@ -135,7 +137,6 @@ def api_available_seats(tour_id):
         'max_participants': tour['max_participants']
     })
 
-
 @app.route('/book/<int:tour_id>', methods=['POST'])
 @login_required
 def book_tour(tour_id):
@@ -146,6 +147,40 @@ def book_tour(tour_id):
     tour_date = request.form.get('tour_date')
     num_people = int(request.form.get('num_people'))
     
+    try:
+        date_obj = datetime.strptime(tour_date, '%Y-%m-%d')
+        day_name = date_obj.strftime('%A')
+    except ValueError:
+        flash("Invalid date format.", "danger")
+        return redirect(url_for('tour_detail', tour_id=tour_id))
+
+    tour = tours_dao.get_tour_by_id(tour_id)
+    
+    #OVERLAPPING
+    
+    new_tour_start_str = tours_dao.get_tour_time_by_day(tour_id, day_name)
+    
+    if new_tour_start_str:
+        fmt = '%H:%M'
+        new_start = datetime.strptime(new_tour_start_str, fmt)
+        new_end = new_start + timedelta(minutes=tour['duration'])
+        existing_reservations = tours_dao.get_participant_reservations_by_date(current_user.id, tour_date)
+        
+        for res in existing_reservations:
+            existing_start_str = tours_dao.get_tour_time_by_day(res['tour_id'], day_name)
+            
+            if existing_start_str:
+                existing_start = datetime.strptime(existing_start_str, fmt)
+                existing_end = existing_start + timedelta(minutes=res['duration'])
+                
+                # check overlap
+                if (new_start < existing_end) and (new_end > existing_start):
+                    time_start_format = existing_start.strftime('%H:%M')
+                    time_end_format = existing_end.strftime('%H:%M')
+                    flash(f"Booking failed: Time overlap! You already have a tour scheduled on this day from {time_start_format} to {time_end_format}.", "danger")
+                    return redirect(url_for('tour_detail', tour_id=tour_id))
+    # end OVERLAPPING
+
     guests = []
     for i in range(1, num_people): 
         guest_name = request.form.get(f'guest_{i}')
@@ -153,7 +188,6 @@ def book_tour(tour_id):
             guests.append(guest_name)
     guests_str = ", ".join(guests) if guests else ""
     
-    tour = tours_dao.get_tour_by_id(tour_id)
     current_booked = tours_dao.get_booked_seats_for_date(tour_id, tour_date)
     
     if current_booked + num_people > tour['max_participants']:
@@ -165,7 +199,6 @@ def book_tour(tour_id):
     
     flash("Booking successful! You can find the summary in your profile.", "success")
     return redirect(url_for('profile'))
-
 
 @app.route('/profile')
 @login_required
@@ -197,7 +230,7 @@ def profile():
                 'date_summary': date_summary
             })
             
-        return render_template('guide_dashboard.html', tours_data=tours_data)
+        return render_template('guide_profile.html', tours_data=tours_data)
 
     # Participant Profile
     reservations_raw = tours_dao.get_participant_reservations(current_user.id)
@@ -397,6 +430,50 @@ def submit_report(tour_id, date):
             flash("You must upload a photo as proof of the tour.", "danger")
             
     return render_template('report_form.html', tour=tour, date=date)
+
+
+
+
+
+# user image 
+
+@app.route('/upload_profile_photo', methods=['POST'])
+@login_required
+def upload_profile_photo():
+    if 'profile_photo' not in request.files:
+        flash("No file part", "danger")
+        return redirect(url_for('profile'))
+        
+    file = request.files['profile_photo']
+    if file.filename == '':
+        flash("No selected file", "warning")
+        return redirect(url_for('profile'))
+        
+    if file:
+        upload_folder = os.path.join(app.root_path, 'static', 'profile_images')
+        os.makedirs(upload_folder, exist_ok=True)
+        
+        filename = secure_filename(f"user_{current_user.id}_{file.filename}")
+        file.save(os.path.join(upload_folder, filename))
+ 
+        users_dao.update_profile_photo(current_user.id, filename)
+        flash("Profile photo updated successfully!", "success")
+        
+    return redirect(url_for('profile'))
+
+@app.route('/update_profile', methods=['POST'])
+@login_required
+def update_profile():
+    first_name = request.form.get('first_name')
+    last_name = request.form.get('last_name')
+    
+    if first_name and last_name:
+        users_dao.update_user_profile(current_user.id, first_name, last_name)
+        flash("Profile information updated successfully!", "success")
+    else:
+        flash("First name and last name cannot be empty.", "danger")
+        
+    return redirect(url_for('profile'))
 
 
 # --- static pages and errors ---

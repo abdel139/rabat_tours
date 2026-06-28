@@ -219,12 +219,31 @@ def get_reservations_by_language():
 
 def get_total_reservations():
     """Counts the absolute total number of reservations across all tours."""
-    # Assicurati di avere la funzione get_db_connection() importata o definita anche in questo file
     conn = get_db_connection() 
-    
-    # Esegue il conteggio totale sulla tabella delle prenotazioni
     result = conn.execute("SELECT COUNT(*) as count FROM reservations").fetchone()
     count = result['count'] if result else 0
     
     conn.close()
     return count
+
+def get_participant_reservations_by_date(participant_id, tour_date):
+    """Recupera le prenotazioni dell'utente per una data specifica includendo la durata del tour."""
+    conn = get_db_connection()
+    res = conn.execute('''
+        SELECT r.tour_id, t.duration
+        FROM reservations r
+        JOIN tours t ON r.tour_id = t.id
+        WHERE r.participant_id = ? AND r.tour_date = ?
+    ''', (participant_id, tour_date)).fetchall()
+    conn.close()
+    return res
+
+def get_tour_time_by_day(tour_id, day_of_week):
+    """Recupera l'orario di inizio di un tour in un giorno specifico della settimana."""
+    conn = get_db_connection()
+    res = conn.execute('''
+        SELECT start_time FROM tour_schedule 
+        WHERE tour_id = ? AND day_of_week = ?
+    ''', (tour_id, day_of_week)).fetchone()
+    conn.close()
+    return res['start_time'] if res else None

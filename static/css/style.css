@@ -3,44 +3,37 @@ body {
   font-family: Arial, sans-serif;
 }
 
-nav {
-  /* background-color: #333; */
-  /* color: #fff; */
-  padding: 10px;
-}
-nav a {
+
+a{
   /* color: #fff; */
   margin-right: 15px;
   text-decoration: none;
 }
-nav a:hover {
-  text-decoration: underline;
+
+
+.hover_cls {
+  background: 
+    conic-gradient(rgb(103, 173, 230) 0 0) no-repeat
+     calc(200% - var(--p,0%)) 100% / 200% var(--p,.08em) !important;
+  transition: .2s var(--t,0s), background-position .2s calc(.2s - var(--t,0s)) !important;
+  border-radius: 5px;
+  overflow: hidden;
 }
-.container {
-  max-width: 1200px;
-  margin: 20px auto;
-  padding: 20px;
-  /* background-color: #fff; */
-  /* box-shadow: 0 0 10px rgba(0, 0, 0, 0.1); */
+.hover_cls:hover {
+  --p: 100%;
+  --t: .2s;
+  color: #fff !important; 
+}
+
+.base_cost{
+  width: 40px; height: 40px; font-size: 1.2rem; font-weight: bold;
 }
 
 
-.bg_banner{
-  position:absolute;
-  top:0;
-  left:0;
-}
-.space_top{
-  margin-top: 300px;
-}
-
-
-.form-range-placeholder{
-  display: flex;
-  justify-content: space-between;
-  margin-top: 5px;
-  color:rgba(0, 0, 0, 0.494);
-  position: relative;
+.img_alt{
+  width: 100px; 
+  height: 100px; 
+  font-size: 3rem; font-weight: bold;
 }
 
 #bg{
@@ -73,6 +66,8 @@ nav a:hover {
   position: relative;
   z-index: 1;
 }
+
+
 
 
 @keyframes myAnimation {
